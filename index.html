@@ -5,59 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bristol Guru</title>
 <style>
-body{font-family:-apple-system,Arial,sans-serif;background:#111;color:#fff;margin:0;padding:20px;text-align:center}
-h1{color:#ffd60a}
-button{display:block;width:100%;max-width:420px;margin:12px auto;padding:18px;font-size:20px;font-weight:bold;border:0;border-radius:14px;background:#ffd60a;color:#111;cursor:pointer}
-button.secondary{background:#2c2c2e;color:#fff}
-.card{background:#1c1c1e;border-radius:18px;padding:35px 20px;margin:25px auto;max-width:420px;min-height:130px;display:flex;flex-direction:column;justify-content:center}
-.big{font-size:28px;font-weight:bold}
-.answer{font-size:24px;color:#ffd60a;margin-top:18px}
-.small{color:#aaa}
-.correct{background:#30d158!important;color:#111!important}
-.wrong{background:#ff453a!important;color:#fff!important}
+*{box-sizing:border-box}
+body{font-family:-apple-system,Arial,sans-serif;background:#f6f7fb;color:#282e3e;margin:0;padding:16px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:26px;margin:8px 0 16px}
+button{font-family:inherit;cursor:pointer}
+.homeBtn{display:block;width:100%;padding:20px;margin:12px 0;border:0;border-radius:12px;background:#4255ff;color:#fff;font-size:20px;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.tab{border:0;border-radius:10px;padding:14px 4px;background:#fff;color:#4255ff;font-weight:700;box-shadow:0 2px 8px #0001}
+.tab.active{background:#4255ff;color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;margin:18px 0 8px}
+.stats b{font-size:22px;display:block}
+.stats span{color:#646f90;font-size:14px}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#d9dde8;margin-bottom:20px}
+.bar div{transition:.3s}
+#barNot{background:#ffcd1f}#barLearn{background:#ff8a00}#barKnow{background:#23b26d}
+.card{background:#fff;border-radius:16px;box-shadow:0 4px 18px #0002;min-height:330px;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;position:relative}
+#front{font-size:34px;font-weight:600}
+#back{font-size:30px;color:#4255ff;font-weight:700;margin-top:18px}
+.tap{position:absolute;bottom:16px;color:#939bb4;font-size:14px}
+.controls{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
+.round{width:58px;height:58px;border-radius:50%;border:2px solid #d9dde8;background:#fff;font-size:24px}
+.round.x{color:#ff725b;border-color:#ff725b}
+.round.tick{color:#23b26d;border-color:#23b26d}
+.labels{display:flex;justify-content:space-between;color:#646f90;font-size:14px;margin-top:-12px;padding:0 2px}
+.smallBtn{border:0;background:#fff;border-radius:10px;padding:12px 16px;font-weight:700;color:#4255ff;box-shadow:0 2px 8px #0001}
+.row{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.term{background:#fff;border-radius:10px;padding:16px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px;box-shadow:0 1px 5px #0001}
+.term div:first-child{font-weight:600}
 .hidden{display:none}
+.option{display:block;width:100%;text-align:left;padding:16px;margin:10px 0;border:2px solid #d9dde8;border-radius:12px;background:#fff;font-size:18px}
+.correct{border-color:#23b26d;background:#e7f7ef}
+.wrong{border-color:#ff725b;background:#fff0ed}
+#status{text-align:center;color:#646f90}
 </style>
 </head>
 <body>
-<h1>Bristol Guru</h1>
-<p class="small">Taxi Knowledge</p>
-
-<div id="home">
-  <button onclick="chooseSet('venues')">Bristol Venues</button>
-  <button onclick="chooseSet('hotels')">Hotels</button>
-</div>
-
-<div id="menu" class="hidden">
-  <h2 id="setTitle"></h2>
-  <p class="small" id="count"></p>
-  <button onclick="startFlashcards()">Flashcards</button>
-  <button onclick="startQuiz()">Quiz: Which street?</button>
-  <button class="secondary" onclick="show('home')">Back</button>
-</div>
-
-<div id="study" class="hidden">
-  <p class="small" id="progress"></p>
-  <div class="card" onclick="flip()">
-    <div class="big" id="question"></div>
-    <div class="answer hidden" id="answer"></div>
-    <p class="small" id="hint">Tap card to reveal street</p>
+<div class="wrap">
+  <div id="home">
+    <h1>Bristol Guru</h1>
+    <button class="homeBtn" onclick="chooseSet('venues')">Bristol Venues</button>
+    <button class="homeBtn" onclick="chooseSet('hotels')">Hotels</button>
+    <p id="status"></p>
   </div>
-  <div id="options"></div>
-  <button id="nextBtn" class="hidden" onclick="nextCard()">Next</button>
-  <button class="secondary" onclick="begin()">Reset</button>
-  <button class="secondary" onclick="show('menu')">Back to menu</button>
-</div>
 
-<p class="small" id="status"></p>
+  <div id="app" class="hidden">
+    <h1 id="title"></h1>
+    <div class="tabs">
+      <button class="tab active" id="tabFlash" onclick="setMode('flash')">Flashcards</button>
+      <button class="tab" id="tabLearn" onclick="setMode('learn')">Learn</button>
+      <button class="tab" onclick="setMode('learn')">Test</button>
+      <button class="tab" onclick="alert('Match coming next')">Match</button>
+    </div>
+
+    <div class="stats">
+      <div><b id="nNot">0</b><span>Not studied</span></div>
+      <div><b id="nLearn">0</b><span>Still learning</span></div>
+      <div><b id="nKnow">0</b><span>Mastered</span></div>
+    </div>
+    <div class="bar"><div id="barNot"></div><div id="barLearn"></div><div id="barKnow"></div></div>
+
+    <div class="card" onclick="flip()">
+      <div>
+        <div id="front"></div>
+        <div id="back" class="hidden"></div>
+      </div>
+      <div class="tap" id="tap">Tap card to flip</div>
+    </div>
+
+    <div id="options"></div>
+
+    <div id="flashControls">
+      <div class="controls">
+        <button class="round x" onclick="mark('learn')">✕</button>
+        <button class="smallBtn" onclick="prev()">‹ Prev</button>
+        <span id="progress"></span>
+        <button class="smallBtn" onclick="next()">Next ›</button>
+        <button class="round tick" onclick="mark('know')">✓</button>
+      </div>
+      <div class="labels"><span>Still learning</span><span>Know</span></div>
+    </div>
+
+    <div class="row">
+      <button class="smallBtn" onclick="shuffleCards()">⇄ Shuffle</button>
+      <button class="smallBtn" onclick="resetProgress()">Reset progress</button>
+      <button class="smallBtn" onclick="goHome()">Change set</button>
+    </div>
+
+    <h2>Terms in this set (<span id="total"></span>)</h2>
+    <div id="list"></div>
+  </div>
+</div>
 
 <script>
-let data=[], index=0, mode='flash', score=0, answered=false;
+let data=[],order=[],index=0,mode='flash',setName='',progress={},answered=false;
 const files={venues:'Bristol guru .csv',hotels:'hotels.csv'};
 const titles={venues:'Bristol Venues',hotels:'Hotels'};
 
-function show(id){
-  ['home','menu','study'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
-}
 function shuffle(a){return a.sort(()=>Math.random()-0.5)}
 function parseCSV(text){
   const rows=[];let row=[],cell='',q=false;
@@ -69,76 +113,87 @@ function parseCSV(text){
     else if((c=='\n'||c=='\r')&&!q){
       if(cell||row.length){row.push(cell);rows.push(row);row=[];cell=''}
       if(c=='\r'&&n=='\n')i++;
-    } else cell+=c;
+    }else cell+=c;
   }
   if(cell||row.length){row.push(cell);rows.push(row)}
   return rows.slice(1).filter(r=>r[0]&&r[1]).map(r=>({venue:r[0].trim(),street:r[1].trim()}));
 }
 async function chooseSet(set){
+  setName=set;
   document.getElementById('status').textContent='Loading...';
   try{
     const res=await fetch(encodeURI(files[set])+'?v='+Date.now());
-    if(!res.ok) throw new Error(res.status);
+    if(!res.ok)throw new Error();
     data=parseCSV(await res.text());
-    document.getElementById('setTitle').textContent=titles[set];
-    document.getElementById('count').textContent=data.length+' places';
-    document.getElementById('status').textContent='';
-    show('menu');
-  }catch(e){
-    document.getElementById('status').textContent='Could not load '+files[set];
-  }
+    progress=JSON.parse(localStorage.getItem('bristol-'+set)||'{}');
+    order=data.map((_,i)=>i);index=0;
+    document.getElementById('title').textContent=titles[set];
+    document.getElementById('home').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    renderList();render();
+  }catch(e){document.getElementById('status').textContent='Could not load '+files[set]}
 }
-function startFlashcards(){mode='flash';begin()}
-function startQuiz(){mode='quiz';begin()}
-function begin(){shuffle(data);index=0;score=0;show('study');render()}
+function current(){return data[order[index]]}
+function key(item){return item.venue+'|'+item.street}
 function render(){
   answered=false;
-  const item=data[index];
-  document.getElementById('progress').textContent=(index+1)+' / '+data.length+(mode=='quiz'?'   Score: '+score:'');
-  document.getElementById('question').textContent=item.venue;
-  const ans=document.getElementById('answer');
-  ans.textContent=item.street;ans.classList.add('hidden');
-  document.getElementById('hint').textContent=mode=='flash'?'Tap card to reveal street':'Which street is it on?';
-  document.getElementById('nextBtn').classList.add('hidden');
+  const item=current();
+  document.getElementById('front').textContent=mode=='flash'?item.street:item.venue;
+  const back=document.getElementById('back');
+  back.textContent=item.venue;back.classList.add('hidden');
+  document.getElementById('tap').textContent=mode=='flash'?'Tap card to flip':'Which street is it on?';
+  document.getElementById('progress').textContent=(index+1)+' / '+data.length;
+  document.getElementById('flashControls').classList.toggle('hidden',mode!='flash');
   const box=document.getElementById('options');box.innerHTML='';
-  if(mode=='quiz'){
+  if(mode=='learn'){
     const wrong=shuffle([...new Set(data.map(x=>x.street).filter(s=>s!==item.street))]).slice(0,3);
     shuffle([item.street,...wrong]).forEach(street=>{
-      const b=document.createElement('button');
-      b.className='secondary';b.textContent=street;
+      const b=document.createElement('button');b.className='option';b.textContent=street;
       b.onclick=()=>{
         if(answered)return;answered=true;
-        if(street===item.street){b.classList.add('correct');score++}
-        else{
-          b.classList.add('wrong');
-          [...box.children].forEach(x=>{if(x.textContent===item.street)x.classList.add('correct')});
-        }
-        document.getElementById('progress').textContent=(index+1)+' / '+data.length+'   Score: '+score;
-        document.getElementById('nextBtn').classList.remove('hidden');
+        const ok=street===item.street;
+        b.classList.add(ok?'correct':'wrong');
+        if(!ok)[...box.children].forEach(x=>{if(x.textContent===item.street)x.classList.add('correct')});
+        progress[key(item)]=ok?'know':'learn';save();updateStats();
+        const n=document.createElement('button');n.className='homeBtn';n.textContent='Next';n.onclick=next;box.appendChild(n);
       };
       box.appendChild(b);
     });
   }
+  updateStats();
 }
-function flip(){
-  if(mode!=='flash')return;
-  document.getElementById('answer').classList.remove('hidden');
-  document.getElementById('hint').textContent='';
-  document.getElementById('nextBtn').classList.remove('hidden');
-}
-function nextCard(){
-  index++;
-  if(index>=data.length){
-    document.getElementById('question').textContent='Finished';
-    document.getElementById('answer').textContent=mode=='quiz'?('Score: '+score+' / '+data.length):'Well done';
-    document.getElementById('answer').classList.remove('hidden');
-    document.getElementById('options').innerHTML='';
-    document.getElementById('nextBtn').classList.add('hidden');
-    document.getElementById('progress').textContent='';
-    document.getElementById('hint').textContent='';
-    return;
-  }
+function flip(){if(mode=='flash')document.getElementById('back').classList.remove('hidden')}
+function mark(state){progress[key(current())]=state;save();next()}
+function save(){localStorage.setItem('bristol-'+setName,JSON.stringify(progress))}
+function next(){index=(index+1)%data.length;render()}
+function prev(){index=(index-1+data.length)%data.length;render()}
+function shuffleCards(){shuffle(order);index=0;render()}
+function resetProgress(){if(confirm('Reset all progress for this set?')){progress={};save();index=0;render()}}
+function setMode(m){
+  mode=m;
+  document.getElementById('tabFlash').classList.toggle('active',m=='flash');
+  document.getElementById('tabLearn').classList.toggle('active',m=='learn');
   render();
+}
+function goHome(){
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('status').textContent='';
+}
+function updateStats(){
+  let not=0,learn=0,know=0;
+  data.forEach(item=>{
+    const s=progress[key(item)];
+    if(s=='know')know++;else if(s=='learn')learn++;else not++;
+  });
+  nNot.textContent=not;nLearn.textContent=learn;nKnow.textContent=know;
+  barNot.style.width=(not/data.length*100)+'%';
+  barLearn.style.width=(learn/data.length*100)+'%';
+  barKnow.style.width=(know/data.length*100)+'%';
+}
+function renderList(){
+  total.textContent=data.length;
+  list.innerHTML=data.map(x=>'<div class="term"><div>'+x.street+'</div><div>'+x.venue+'</div></div>').join('');
 }
 </script>
 </body>
