@@ -24,12 +24,6 @@ button{font-family:inherit;cursor:pointer;color:#fff}
 .option{display:block;width:100%;text-align:left;padding:16px;margin:10px 0;border:2px solid #34345e;border-radius:14px;background:#1d1d42;font-size:18px}
 .correct{border-color:#3fae8a;background:#173d33}
 .wrong{border-color:#d98a7a;background:#472a2a}
-.controls{display:flex;justify-content:space-between;align-items:center;margin:20px 0 6px}
-.round{width:62px;height:62px;border-radius:50%;border:2px solid #34345e;background:#1d1d42;font-size:26px}
-.round.x{color:#ff8a75;border-color:#ff8a75}
-.round.tick{color:#4fc38f;border-color:#4fc38f}
-.round:disabled{opacity:.3}
-.labels{display:flex;justify-content:space-between;color:#b9b9d6;font-size:14px}
 .smallBtn{border:0;background:#1d1d42;border-radius:10px;padding:12px 16px;font-weight:700;color:#8ea2ff}
 .row{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
 .term{background:#1d1d42;border-radius:16px;padding:18px;margin:12px 0;position:relative}
@@ -87,12 +81,6 @@ button{font-family:inherit;cursor:pointer;color:#fff}
       <div id="options"></div>
       <p id="progress"></p>
 
-      <div class="controls">
-        <button class="round x" id="btnLearn" onclick="mark('learn')" disabled>✕</button>
-        <button class="round tick" id="btnKnow" onclick="mark('know')" disabled>✓</button>
-      </div>
-      <div class="labels"><span>Still learning</span><span>Know</span></div>
-
       <div class="row">
         <button class="smallBtn" onclick="backToMenu()">‹ Progress</button>
         <button class="smallBtn" onclick="startQuiz(currentFilter)">⇄ Shuffle / Restart</button>
@@ -102,7 +90,7 @@ button{font-family:inherit;cursor:pointer;color:#fff}
 </div>
 
 <script>
-let data=[],queue=[],setName='',progress={},stars={},answered=false,currentFilter='all';
+let data=[],queue=[],setName='',progress={},stars={},streaks={},answered=false,currentFilter='all';
 const files={venues:'Bristol guru .csv',hotels:'hotels.csv'};
 const titles={venues:'Bristol Venues',hotels:'Hotels'};
 
@@ -131,6 +119,7 @@ async function chooseSet(set){
     data=parseCSV(await res.text());
     progress=JSON.parse(localStorage.getItem('bristol-'+set)||'{}');
     stars=JSON.parse(localStorage.getItem('bristol-stars-'+set)||'{}');
+    streaks={};
     document.getElementById('title').textContent=titles[set];
     document.getElementById('home').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
@@ -156,13 +145,14 @@ function backToMenu(){
 }
 function current(){return data[queue[0]]}
 function render(){
-  answered=false;btnLearn.disabled=true;btnKnow.disabled=true;
+  answered=false;
   if(!queue.length){
     front.textContent='🎉 Done';
     options.innerHTML='<button class="homeBtn" onclick="backToMenu()">Back to Progress</button>';
     document.getElementById('progress').textContent='';return;
   }
   const item=current();
+  const streak=streaks[key(item)]||0;
   front.textContent=item.venue;
   const wrong=shuffle([...new Set(data.map(x=>x.street).filter(s=>s!==item.street))]).slice(0,3);
   options.innerHTML='';
@@ -174,62 +164,6 @@ function render(){
       const ok=street===item.street;
       b.classList.add(ok?'correct':'wrong');
       if(!ok)[...options.children].forEach(x=>{if(x.textContent===item.street)x.classList.add('correct')});
-      btnLearn.disabled=false;
-      btnKnow.disabled=!ok;
+      setTimeout(()=>autoNext(ok), ok?700:1600);
     };
-    options.appendChild(b);
-  });
-  document.getElementById('progress').textContent=queue.length+' cards left in this round';
-}
-function mark(state){
-  if(!answered||!queue.length)return;
-  const idx=queue.shift();
-  progress[key(data[idx])]=state;
-  localStorage.setItem('bristol-'+setName,JSON.stringify(progress));
-  if(state==='learn'){
-    const pos=Math.min(queue.length,3+Math.floor(Math.random()*3));
-    queue.splice(pos,0,idx);
-  }
-  render();
-}
-function speak(i){
-  const item=data[i];
-  speechSynthesis.cancel();
-  speechSynthesis.speak(new SpeechSynthesisUtterance(item.venue+'. '+item.street));
-}
-function toggleStar(i,btn){
-  const k=key(data[i]);
-  stars[k]=!stars[k];
-  localStorage.setItem('bristol-stars-'+setName,JSON.stringify(stars));
-  btn.classList.toggle('on',!!stars[k]);
-  btn.textContent=stars[k]?'★':'☆';
-}
-function resetProgress(){
-  if(confirm('Reset all progress for this set?')){
-    progress={};localStorage.setItem('bristol-'+setName,'{}');backToMenu();
-  }
-}
-function goHome(){
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('home').classList.remove('hidden');
-  document.getElementById('status').textContent='';
-}
-function updateStats(){
-  let not=0,learn=0,know=0;
-  data.forEach(item=>{
-    const s=stateOf(item);
-    if(s==='know')know++;else if(s==='learn')learn++;else not++;
-  });
-  nNot.textContent=not;nLearn.textContent=learn;nKnow.textContent=know;
-}
-function renderList(){
-  list.innerHTML=data.map((x,i)=>{
-    const on=stars[key(x)];
-    return '<div class="term"><div class="venue">'+x.venue+'</div><div class="street">'+x.street+'</div>'+
-    '<div class="icons"><button class="iconBtn" onclick="speak('+i+')">🔊</button>'+
-    '<button class="iconBtn star '+(on?'on':'')+'" onclick="toggleStar('+i+',this)">'+(on?'★':'☆')+'</button></div></div>';
-  }).join('');
-}
-</script>
-</body>
-</html>
+   
