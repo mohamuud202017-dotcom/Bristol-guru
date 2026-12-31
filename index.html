@@ -6,38 +6,35 @@
 <title>Bristol Guru</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:-apple-system,Arial,sans-serif;background:#f6f7fb;color:#282e3e;margin:0;padding:16px}
+body{font-family:-apple-system,Arial,sans-serif;background:#f1ead d;background:#f1eadd;color:#33302a;margin:0;padding:16px}
 .wrap{max-width:760px;margin:0 auto}
 h1{font-size:26px;margin:8px 0 16px}
 button{font-family:inherit;cursor:pointer}
-.homeBtn{display:block;width:100%;padding:20px;margin:12px 0;border:0;border-radius:12px;background:#4255ff;color:#fff;font-size:20px;font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
-.tab{border:0;border-radius:10px;padding:14px 4px;background:#fff;color:#4255ff;font-weight:700;box-shadow:0 2px 8px #0001}
-.tab.active{background:#4255ff;color:#fff}
+.homeBtn{display:block;width:100%;padding:20px;margin:12px 0;border:0;border-radius:14px;background:#5b7a99;color:#fff;font-size:20px;font-weight:700}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;margin:18px 0 8px}
 .stats b{font-size:22px;display:block}
-.stats span{color:#646f90;font-size:14px}
-.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#d9dde8;margin-bottom:20px}
+.stats span{color:#7a7264;font-size:14px}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#ddd3bd;margin-bottom:20px}
 .bar div{transition:.3s}
-#barNot{background:#ffcd1f}#barLearn{background:#ff8a00}#barKnow{background:#23b26d}
-.card{background:#fff;border-radius:16px;box-shadow:0 4px 18px #0002;min-height:330px;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;position:relative}
-#front{font-size:34px;font-weight:600}
-#back{font-size:30px;color:#4255ff;font-weight:700;margin-top:18px}
-.tap{position:absolute;bottom:16px;color:#939bb4;font-size:14px}
-.controls{display:flex;justify-content:space-between;align-items:center;margin:18px 0}
-.round{width:58px;height:58px;border-radius:50%;border:2px solid #d9dde8;background:#fff;font-size:24px}
-.round.x{color:#ff725b;border-color:#ff725b}
-.round.tick{color:#23b26d;border-color:#23b26d}
-.labels{display:flex;justify-content:space-between;color:#646f90;font-size:14px;margin-top:-12px;padding:0 2px}
-.smallBtn{border:0;background:#fff;border-radius:10px;padding:12px 16px;font-weight:700;color:#4255ff;box-shadow:0 2px 8px #0001}
-.row{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
-.term{background:#fff;border-radius:10px;padding:16px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px;box-shadow:0 1px 5px #0001}
+#barNot{background:#e3c878}#barLearn{background:#e09a6c}#barKnow{background:#7fae8a}
+.card{background:#fffaf0;border-radius:18px;box-shadow:0 4px 18px #6b5d3f22;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;position:relative}
+#front{font-size:34px;font-weight:650}
+.tap{position:absolute;bottom:16px;color:#9a8f7a;font-size:14px}
+.option{display:block;width:100%;text-align:left;padding:16px;margin:10px 0;border:2px solid #ddd3bd;border-radius:14px;background:#fffaf0;font-size:18px;color:#33302a}
+.correct{border-color:#7fae8a;background:#e6f0e4}
+.wrong{border-color:#d98a7a;background:#f7e3dc}
+.controls{display:flex;justify-content:space-between;align-items:center;margin:20px 0 6px}
+.round{width:62px;height:62px;border-radius:50%;border:2px solid #ddd3bd;background:#fffaf0;font-size:26px}
+.round.x{color:#c96f5a;border-color:#c96f5a}
+.round.tick{color:#5f8f6b;border-color:#5f8f6b}
+.round:disabled{opacity:.35}
+.labels{display:flex;justify-content:space-between;color:#7a7264;font-size:14px;padding:0 2px}
+.smallBtn{border:0;background:#fffaf0;border-radius:10px;padding:12px 16px;font-weight:700;color:#5b7a99;box-shadow:0 2px 8px #6b5d3f22}
+.row{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}
+.term{background:#fffaf0;border-radius:12px;padding:16px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .term div:first-child{font-weight:600}
 .hidden{display:none}
-.option{display:block;width:100%;text-align:left;padding:16px;margin:10px 0;border:2px solid #d9dde8;border-radius:12px;background:#fff;font-size:18px}
-.correct{border-color:#23b26d;background:#e7f7ef}
-.wrong{border-color:#ff725b;background:#fff0ed}
-#status{text-align:center;color:#646f90}
+#status,#progress{text-align:center;color:#7a7264}
 </style>
 </head>
 <body>
@@ -51,12 +48,6 @@ button{font-family:inherit;cursor:pointer}
 
   <div id="app" class="hidden">
     <h1 id="title"></h1>
-    <div class="tabs">
-      <button class="tab active" id="tabFlash" onclick="setMode('flash')">Flashcards</button>
-      <button class="tab" id="tabLearn" onclick="setMode('learn')">Learn</button>
-      <button class="tab" onclick="setMode('learn')">Test</button>
-      <button class="tab" onclick="alert('Match coming next')">Match</button>
-    </div>
 
     <div class="stats">
       <div><b id="nNot">0</b><span>Not studied</span></div>
@@ -65,29 +56,22 @@ button{font-family:inherit;cursor:pointer}
     </div>
     <div class="bar"><div id="barNot"></div><div id="barLearn"></div><div id="barKnow"></div></div>
 
-    <div class="card" onclick="flip()">
-      <div>
-        <div id="front"></div>
-        <div id="back" class="hidden"></div>
-      </div>
-      <div class="tap" id="tap">Tap card to flip</div>
+    <div class="card">
+      <div id="front"></div>
+      <div class="tap">Which street is it on?</div>
     </div>
 
     <div id="options"></div>
+    <p id="progress"></p>
 
-    <div id="flashControls">
-      <div class="controls">
-        <button class="round x" onclick="mark('learn')">✕</button>
-        <button class="smallBtn" onclick="prev()">‹ Prev</button>
-        <span id="progress"></span>
-        <button class="smallBtn" onclick="next()">Next ›</button>
-        <button class="round tick" onclick="mark('know')">✓</button>
-      </div>
-      <div class="labels"><span>Still learning</span><span>Know</span></div>
+    <div class="controls">
+      <button class="round x" id="btnLearn" onclick="mark('learn')" disabled>✕</button>
+      <button class="round tick" id="btnKnow" onclick="mark('know')" disabled>✓</button>
     </div>
+    <div class="labels"><span>Still learning</span><span>Know</span></div>
 
     <div class="row">
-      <button class="smallBtn" onclick="shuffleCards()">⇄ Shuffle</button>
+      <button class="smallBtn" onclick="restart()">⇄ Shuffle / Restart</button>
       <button class="smallBtn" onclick="resetProgress()">Reset progress</button>
       <button class="smallBtn" onclick="goHome()">Change set</button>
     </div>
@@ -98,11 +82,11 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <script>
-let data=[],order=[],index=0,mode='flash',setName='',progress={},answered=false;
+let data=[],queue=[],setName='',progress={},answered=false;
 const files={venues:'Bristol guru .csv',hotels:'hotels.csv'};
 const titles={venues:'Bristol Venues',hotels:'Hotels'};
 
-function shuffle(a){return a.sort(()=>Math.random()-0.5)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function parseCSV(text){
   const rows=[];let row=[],cell='',q=false;
   for(let i=0;i<text.length;i++){
@@ -126,54 +110,67 @@ async function chooseSet(set){
     if(!res.ok)throw new Error();
     data=parseCSV(await res.text());
     progress=JSON.parse(localStorage.getItem('bristol-'+set)||'{}');
-    order=data.map((_,i)=>i);index=0;
     document.getElementById('title').textContent=titles[set];
     document.getElementById('home').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
-    renderList();render();
+    renderList();restart();
   }catch(e){document.getElementById('status').textContent='Could not load '+files[set]}
 }
-function current(){return data[order[index]]}
 function key(item){return item.venue+'|'+item.street}
+function restart(){
+  // Quizlet style: mastered cards stay out, everything else goes in the pile
+  queue=shuffle(data.map((_,i)=>i).filter(i=>progress[key(data[i])]!=='know'));
+  if(!queue.length)queue=shuffle(data.map((_,i)=>i));
+  render();
+}
+function current(){return data[queue[0]]}
 function render(){
   answered=false;
-  const item=current();
-  document.getElementById('front').textContent=mode=='flash'?item.street:item.venue;
-  const back=document.getElementById('back');
-  back.textContent=item.venue;back.classList.add('hidden');
-  document.getElementById('tap').textContent=mode=='flash'?'Tap card to flip':'Which street is it on?';
-  document.getElementById('progress').textContent=(index+1)+' / '+data.length;
-  document.getElementById('flashControls').classList.toggle('hidden',mode!='flash');
-  const box=document.getElementById('options');box.innerHTML='';
-  if(mode=='learn'){
-    const wrong=shuffle([...new Set(data.map(x=>x.street).filter(s=>s!==item.street))]).slice(0,3);
-    shuffle([item.street,...wrong]).forEach(street=>{
-      const b=document.createElement('button');b.className='option';b.textContent=street;
-      b.onclick=()=>{
-        if(answered)return;answered=true;
-        const ok=street===item.street;
-        b.classList.add(ok?'correct':'wrong');
-        if(!ok)[...box.children].forEach(x=>{if(x.textContent===item.street)x.classList.add('correct')});
-        progress[key(item)]=ok?'know':'learn';save();updateStats();
-        const n=document.createElement('button');n.className='homeBtn';n.textContent='Next';n.onclick=next;box.appendChild(n);
-      };
-      box.appendChild(b);
-    });
+  btnLearn.disabled=true;btnKnow.disabled=true;
+  if(!queue.length){
+    front.textContent='🎉 All mastered';
+    options.innerHTML='<button class="homeBtn" onclick="restart()">Study again</button>';
+    progressEl();updateStats();return;
   }
-  updateStats();
+  const item=current();
+  front.textContent=item.venue;
+  const wrong=shuffle([...new Set(data.map(x=>x.street).filter(s=>s!==item.street))]).slice(0,3);
+  options.innerHTML='';
+  shuffle([item.street,...wrong]).forEach(street=>{
+    const b=document.createElement('button');
+    b.className='option';b.textContent=street;
+    b.onclick=()=>{
+      if(answered)return;answered=true;
+      const ok=street===item.street;
+      b.classList.add(ok?'correct':'wrong');
+      if(!ok)[...options.children].forEach(x=>{if(x.textContent===item.street)x.classList.add('correct')});
+      // Now you choose, like Quizlet: Still learning brings it back, Know masters it
+      btnLearn.disabled=false;btnKnow.disabled=false;
+      if(!ok)btnKnow.disabled=true;
+    };
+    options.appendChild(b);
+  });
+  progressEl();updateStats();
 }
-function flip(){if(mode=='flash')document.getElementById('back').classList.remove('hidden')}
-function mark(state){progress[key(current())]=state;save();next()}
-function save(){localStorage.setItem('bristol-'+setName,JSON.stringify(progress))}
-function next(){index=(index+1)%data.length;render()}
-function prev(){index=(index-1+data.length)%data.length;render()}
-function shuffleCards(){shuffle(order);index=0;render()}
-function resetProgress(){if(confirm('Reset all progress for this set?')){progress={};save();index=0;render()}}
-function setMode(m){
-  mode=m;
-  document.getElementById('tabFlash').classList.toggle('active',m=='flash');
-  document.getElementById('tabLearn').classList.toggle('active',m=='learn');
+function progressEl(){
+  document.getElementById('progress').textContent=queue.length?queue.length+' cards left in this round':'';
+}
+function mark(state){
+  if(!answered||!queue.length)return;
+  const idx=queue.shift();
+  progress[key(data[idx])]=state;
+  localStorage.setItem('bristol-'+setName,JSON.stringify(progress));
+  if(state==='learn'){
+    // Put it back a few cards later so you see it again this session
+    const pos=Math.min(queue.length,3+Math.floor(Math.random()*3));
+    queue.splice(pos,0,idx);
+  }
   render();
+}
+function resetProgress(){
+  if(confirm('Reset all progress for this set?')){
+    progress={};localStorage.setItem('bristol-'+setName,'{}');restart();
+  }
 }
 function goHome(){
   document.getElementById('app').classList.add('hidden');
@@ -184,7 +181,7 @@ function updateStats(){
   let not=0,learn=0,know=0;
   data.forEach(item=>{
     const s=progress[key(item)];
-    if(s=='know')know++;else if(s=='learn')learn++;else not++;
+    if(s==='know')know++;else if(s==='learn')learn++;else not++;
   });
   nNot.textContent=not;nLearn.textContent=learn;nKnow.textContent=know;
   barNot.style.width=(not/data.length*100)+'%';
