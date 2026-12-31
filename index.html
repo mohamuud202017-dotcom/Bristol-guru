@@ -166,4 +166,70 @@ function render(){
       if(!ok)[...options.children].forEach(x=>{if(x.textContent===item.street)x.classList.add('correct')});
       setTimeout(()=>autoNext(ok), ok?700:1600);
     };
-   
+    options.appendChild(b);
+  });
+  document.getElementById('progress').textContent=
+    queue.length+' cards left · '+(streak===1?'Get this right once more to master it':'Get it right 2 times in a row');
+}
+function autoNext(ok){
+  const idx=queue.shift();
+  const k=key(data[idx]);
+  if(ok){
+    streaks[k]=(streaks[k]||0)+1;
+    if(streaks[k]>=2){
+      progress[k]='know';
+    }else{
+      progress[k]='learn';
+      queue.splice(Math.min(queue.length,3+Math.floor(Math.random()*3)),0,idx);
+    }
+  }else{
+    streaks[k]=0;
+    progress[k]='learn';
+    queue.splice(Math.min(queue.length,3+Math.floor(Math.random()*3)),0,idx);
+  }
+  localStorage.setItem('bristol-'+setName,JSON.stringify(progress));
+  render();
+}
+function speak(i){
+  const item=data[i];
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(item.venue+'. '+item.street));
+}
+function toggleStar(i,btn){
+  const k=key(data[i]);
+  stars[k]=!stars[k];
+  localStorage.setItem('bristol-stars-'+setName,JSON.stringify(stars));
+  btn.classList.toggle('on',!!stars[k]);
+  btn.textContent=stars[k]?'★':'☆';
+}
+function resetProgress(){
+  if(confirm('Reset all progress for this set?')){
+    progress={};streaks={};
+    localStorage.setItem('bristol-'+setName,'{}');
+    backToMenu();
+  }
+}
+function goHome(){
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  document.getElementById('status').textContent='';
+}
+function updateStats(){
+  let not=0,learn=0,know=0;
+  data.forEach(item=>{
+    const s=stateOf(item);
+    if(s==='know')know++;else if(s==='learn')learn++;else not++;
+  });
+  nNot.textContent=not;nLearn.textContent=learn;nKnow.textContent=know;
+}
+function renderList(){
+  list.innerHTML=data.map((x,i)=>{
+    const on=stars[key(x)];
+    return '<div class="term"><div class="venue">'+x.venue+'</div><div class="street">'+x.street+'</div>'+
+    '<div class="icons"><button class="iconBtn" onclick="speak('+i+')">🔊</button>'+
+    '<button class="iconBtn star '+(on?'on':'')+'" onclick="toggleStar('+i+',this)">'+(on?'★':'☆')+'</button></div></div>';
+  }).join('');
+}
+</script>
+</body>
+</html>
