@@ -2,173 +2,144 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bristol Guru</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;background:#0a0a2e;color:#fff}
-.wrap{max-width:560px;margin:0 auto;padding:20px}
-h1{text-align:center}.center{text-align:center;color:#c7c7e8}.hidden{display:none}
-.card{background:#23234a;border-radius:16px;padding:20px;margin:16px 0}
-input,button{width:100%;box-sizing:border-box;padding:14px;margin:8px 0;border-radius:12px;border:0;font-size:16px}
-button{background:#4255ff;color:#fff;font-weight:700;cursor:pointer}
-button.alt{background:#2e2e5c}
-.progress{display:flex;align-items:center;gap:18px;background:#23234a;border:1px solid #3a3a6e;border-radius:16px;padding:18px;margin:12px 0;cursor:pointer}
-.ring{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:0 0 64px;background:#19193d}
-.ring.blue{border:6px solid #4255ff}.ring.orange{border:6px solid #b45309}.ring.teal{border:6px solid #0f766e}
-.progress b{font-size:19px;flex:1}.arrow{font-size:26px;color:#c7c7e8}
-.term{background:#23234a;border-radius:16px;padding:18px;margin:12px 0}
-.term .street{font-size:18px;margin-bottom:22px}.badge{float:right;font-size:12px;padding:4px 8px;border-radius:99px;background:#2e2e5c}
-.top{display:flex;justify-content:space-between;margin-bottom:28px}
-.icon{width:52px;height:52px;border-radius:50%;background:#23234a;color:#fff;font-size:24px;padding:0}
-.barRow{display:flex;align-items:center;gap:0;margin:10px 0 70px}
-.pill{min-width:42px;height:42px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:800;z-index:1;padding:0 8px}
-.pill.done{background:#0f766e}.pill.total{background:#3a3a6e}
-.bar{flex:1;height:18px;background:#3a3a6e;margin:0 -8px}
-.fill{height:100%;background:#0f766e;width:0;transition:width .3s}
-.question{font-size:26px;margin:30px 0 70px}
-.choice{background:transparent;border:2px solid #3a3a6e;text-align:left;font-weight:400;padding:18px}
-.choice.right{background:#0f766e;border-color:#0f766e}.choice.wrong{background:#b91c1c;border-color:#b91c1c}
-.feedback{min-height:28px;font-size:18px}
+body{font-family:-apple-system,Arial,sans-serif;background:#111;color:#fff;margin:0;padding:20px;text-align:center}
+h1{color:#ffd60a}
+button{display:block;width:100%;max-width:420px;margin:12px auto;padding:18px;font-size:20px;font-weight:bold;border:0;border-radius:14px;background:#ffd60a;color:#111;cursor:pointer}
+button.secondary{background:#2c2c2e;color:#fff}
+.card{background:#1c1c1e;border-radius:18px;padding:35px 20px;margin:25px auto;max-width:420px;min-height:130px;display:flex;flex-direction:column;justify-content:center}
+.big{font-size:28px;font-weight:bold}
+.answer{font-size:24px;color:#ffd60a;margin-top:18px}
+.small{color:#aaa}
+.correct{background:#30d158!important;color:#111!important}
+.wrong{background:#ff453a!important;color:#fff!important}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<div class="wrap">
-<h1 id="title">Bristol Guru</h1>
-<p class="center" id="status">Loading venues...</p>
+<h1>Bristol Guru</h1>
+<p class="small">Taxi Knowledge</p>
 
-<div class="card" id="authBox">
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button id="loginBtn">Log in</button>
-<button id="signupBtn" class="alt">Create account</button>
+<div id="home">
+  <button onclick="chooseSet('venues')">Bristol Venues</button>
+  <button onclick="chooseSet('hotels')">Hotels</button>
 </div>
 
-<div id="homeBox" class="hidden">
-<p class="center" id="userLine"></p>
-<p class="center" id="scoreLine"></p>
-<h2>Your Progress</h2>
-<div class="progress" data-start="not"><div class="ring blue" id="countNot">0</div><b>Not studied</b><span class="arrow">›</span></div>
-<div class="progress" data-start="learning"><div class="ring orange" id="countLearning">0</div><b>Still learning</b><span class="arrow">›</span></div>
-<div class="progress" data-start="mastered"><div class="ring teal" id="countMastered">0</div><b>Mastered</b><span class="arrow">›</span></div>
-
-<h2>Terms</h2>
-<input id="search" placeholder="Search venue or street">
-<div id="terms"></div>
-<button id="logoutBtn" class="alt">Log out</button>
+<div id="menu" class="hidden">
+  <h2 id="setTitle"></h2>
+  <p class="small" id="count"></p>
+  <button onclick="startFlashcards()">Flashcards</button>
+  <button onclick="startQuiz()">Quiz: Which street?</button>
+  <button class="secondary" onclick="show('home')">Back</button>
 </div>
 
-<div id="studyBox" class="hidden">
-<div class="top">
-<button class="icon" id="quitBtn">×</button>
-<button class="icon" id="settingsBtn">⚙</button>
-</div>
-<div class="card hidden" id="settingsBox">
-<button class="alt" id="flipBtn">Question: Venue, answer street</button>
-<p class="center">Tap to flip the question direction.</p>
-</div>
-<div class="barRow">
-<div class="pill done" id="doneCount">0</div>
-<div class="bar"><div class="fill" id="fill"></div></div>
-<div class="pill total" id="totalCount">0</div>
-</div>
-<div class="question" id="question"></div>
-<p><b>Choose the answer</b></p>
-<div id="choices"></div>
-<p class="feedback" id="feedback"></p>
-<button id="continueBtn" class="hidden">Continue</button>
-</div>
+<div id="study" class="hidden">
+  <p class="small" id="progress"></p>
+  <div class="card" onclick="flip()">
+    <div class="big" id="question"></div>
+    <div class="answer hidden" id="answer"></div>
+    <p class="small" id="hint">Tap card to reveal street</p>
+  </div>
+  <div id="options"></div>
+  <button id="nextBtn" class="hidden" onclick="nextCard()">Next</button>
+  <button class="secondary" onclick="begin()">Reset</button>
+  <button class="secondary" onclick="show('menu')">Back to menu</button>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<p class="small" id="status"></p>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyALtIZhDH3gtB10IYWq6Iu-N5DPmZx1NJg",authDomain:"bristolian-60b0b.firebaseapp.com",projectId:"bristolian-60b0b",storageBucket:"bristolian-60b0b.firebasestorage.app",messagingSenderId:"377856139616",appId:"1:377856139616:web:e89951235f279393e57e05"};
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
-let venues=[],user=null,correct=0,total=0,progress={},queue=[],current=null,sessionTotal=0,sessionDone=0,flipped=false,answered=false;
+let data=[], index=0, mode='flash', score=0, answered=false;
+const files={venues:'Bristol guru .csv',hotels:'hotels.csv'};
+const titles={venues:'Bristol Venues',hotels:'Hotels'};
 
-function parseCSV(t){const rows=[];let row=[],val='',q=false;
-for(let i=0;i<t.length;i++){const c=t[i],n=t[i+1];
-if(c=='"'&&q&&n=='"'){val+='"';i++;}else if(c=='"')q=!q;
-else if(c==','&&!q){row.push(val);val='';}
-else if((c=='\n'||c=='\r')&&!q){if(c=='\r'&&n=='\n')i++;row.push(val);rows.push(row);row=[];val='';}
-else val+=c;}
-if(val||row.length){row.push(val);rows.push(row);}return rows;}
-
-fetch('Bristol%20guru%20.csv').then(r=>r.text()).then(t=>{
-venues=parseCSV(t).slice(1).map((r,i)=>({id:i,venue:(r[0]||'').trim(),street:(r[1]||'').trim()})).filter(x=>x.venue&&x.street);
-$('status').textContent=venues.length+' venues loaded.';render();
-}).catch(()=>$('status').textContent='Could not load venues');
-
-function statusOf(v){const p=progress[v.id];if(!p||!p.seen)return'not';return p.streak>=2?'mastered':'learning';}
-function label(s){return s=='not'?'Not studied':s=='learning'?'Still learning':'Mastered';}
-function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function shuffle(a){return a.sort(()=>Math.random()-0.5);}
-
+function show(id){
+  ['home','menu','study'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
+}
+function shuffle(a){return a.sort(()=>Math.random()-0.5)}
+function parseCSV(text){
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i],n=text[i+1];
+    if(c=='"'&&q&&n=='"'){cell+='"';i++}
+    else if(c=='"'){q=!q}
+    else if(c==','&&!q){row.push(cell);cell=''}
+    else if((c=='\n'||c=='\r')&&!q){
+      if(cell||row.length){row.push(cell);rows.push(row);row=[];cell=''}
+      if(c=='\r'&&n=='\n')i++;
+    } else cell+=c;
+  }
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows.slice(1).filter(r=>r[0]&&r[1]).map(r=>({venue:r[0].trim(),street:r[1].trim()}));
+}
+async function chooseSet(set){
+  document.getElementById('status').textContent='Loading...';
+  try{
+    const res=await fetch(encodeURI(files[set])+'?v='+Date.now());
+    if(!res.ok) throw new Error(res.status);
+    data=parseCSV(await res.text());
+    document.getElementById('setTitle').textContent=titles[set];
+    document.getElementById('count').textContent=data.length+' places';
+    document.getElementById('status').textContent='';
+    show('menu');
+  }catch(e){
+    document.getElementById('status').textContent='Could not load '+files[set];
+  }
+}
+function startFlashcards(){mode='flash';begin()}
+function startQuiz(){mode='quiz';begin()}
+function begin(){shuffle(data);index=0;score=0;show('study');render()}
 function render(){
-const c={not:0,learning:0,mastered:0};venues.forEach(v=>c[statusOf(v)]++);
-$('countNot').textContent=c.not;$('countLearning').textContent=c.learning;$('countMastered').textContent=c.mastered;
-$('scoreLine').textContent='Score: '+correct+' / '+total;
-const q=$('search').value.toLowerCase();
-$('terms').innerHTML=venues.filter(v=>v.venue.toLowerCase().includes(q)||v.street.toLowerCase().includes(q)).slice(0,200)
-.map(v=>'<div class="term"><span class="badge">'+label(statusOf(v))+'</span><div class="street">'+esc(v.street)+'</div><div>'+esc(v.venue)+'</div></div>').join('');
+  answered=false;
+  const item=data[index];
+  document.getElementById('progress').textContent=(index+1)+' / '+data.length+(mode=='quiz'?'   Score: '+score:'');
+  document.getElementById('question').textContent=item.venue;
+  const ans=document.getElementById('answer');
+  ans.textContent=item.street;ans.classList.add('hidden');
+  document.getElementById('hint').textContent=mode=='flash'?'Tap card to reveal street':'Which street is it on?';
+  document.getElementById('nextBtn').classList.add('hidden');
+  const box=document.getElementById('options');box.innerHTML='';
+  if(mode=='quiz'){
+    const wrong=shuffle([...new Set(data.map(x=>x.street).filter(s=>s!==item.street))]).slice(0,3);
+    shuffle([item.street,...wrong]).forEach(street=>{
+      const b=document.createElement('button');
+      b.className='secondary';b.textContent=street;
+      b.onclick=()=>{
+        if(answered)return;answered=true;
+        if(street===item.street){b.classList.add('correct');score++}
+        else{
+          b.classList.add('wrong');
+          [...box.children].forEach(x=>{if(x.textContent===item.street)x.classList.add('correct')});
+        }
+        document.getElementById('progress').textContent=(index+1)+' / '+data.length+'   Score: '+score;
+        document.getElementById('nextBtn').classList.remove('hidden');
+      };
+      box.appendChild(b);
+    });
+  }
 }
-$('search').oninput=render;
-
-function startSession(kind){
-queue=shuffle(venues.filter(v=>statusOf(v)===kind).slice());
-if(kind==='not')queue=queue.slice(0,20);
-if(!queue.length){alert('No terms in '+label(kind)+' yet.');return;}
-sessionTotal=queue.length;sessionDone=0;
-$('homeBox').classList.add('hidden');$('title').classList.add('hidden');$('status').classList.add('hidden');
-$('studyBox').classList.remove('hidden');nextQuestion();
+function flip(){
+  if(mode!=='flash')return;
+  document.getElementById('answer').classList.remove('hidden');
+  document.getElementById('hint').textContent='';
+  document.getElementById('nextBtn').classList.remove('hidden');
 }
-document.querySelectorAll('[data-start]').forEach(el=>el.onclick=()=>startSession(el.dataset.start));
-
-function nextQuestion(){
-if(!queue.length){$('question').textContent='Session complete';$('choices').innerHTML='';$('feedback').textContent='Nice work. Tap X to go back.';$('continueBtn').classList.add('hidden');updateBar();return;}
-current=queue[0];answered=false;
-$('question').textContent=flipped?current.street:current.venue;
-$('feedback').textContent='';$('continueBtn').classList.add('hidden');
-const answer=flipped?current.venue:current.street;
-const pool=[...new Set(venues.map(v=>flipped?v.venue:v.street).filter(x=>x!==answer))];
-const options=shuffle([answer,...shuffle(pool).slice(0,3)]);
-$('choices').innerHTML='';
-options.forEach(opt=>{const b=document.createElement('button');b.className='choice';b.textContent=opt;b.onclick=()=>choose(b,opt,answer);$('choices').appendChild(b);});
-updateBar();
+function nextCard(){
+  index++;
+  if(index>=data.length){
+    document.getElementById('question').textContent='Finished';
+    document.getElementById('answer').textContent=mode=='quiz'?('Score: '+score+' / '+data.length):'Well done';
+    document.getElementById('answer').classList.remove('hidden');
+    document.getElementById('options').innerHTML='';
+    document.getElementById('nextBtn').classList.add('hidden');
+    document.getElementById('progress').textContent='';
+    document.getElementById('hint').textContent='';
+    return;
+  }
+  render();
 }
-function updateBar(){$('doneCount').textContent=sessionDone;$('totalCount').textContent=sessionTotal;$('fill').style.width=(sessionTotal?sessionDone/sessionTotal*100:0)+'%';}
-
-async function choose(btn,opt,answer){
-if(answered)return;answered=true;total++;
-const right=opt===answer;if(right)correct++;
-const p=progress[current.id]||{seen:0,streak:0};p.seen++;p.streak=right?p.streak+1:0;progress[current.id]=p;
-document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.textContent===answer)b.classList.add('right');});
-if(!right)btn.classList.add('wrong');
-queue.shift();
-if(right)sessionDone++;else queue.push(current);
-$('feedback').textContent=right?'Correct':'Not quite. It will come back again.';
-$('continueBtn').classList.remove('hidden');updateBar();render();
-if(user)db.collection('users').doc(user.uid).set({email:user.email,correct,total,progress,updatedAt:Date.now()},{merge:true}).catch(()=>{});
-}
-$('continueBtn').onclick=nextQuestion;
-$('quitBtn').onclick=()=>{$('studyBox').classList.add('hidden');$('homeBox').classList.remove('hidden');$('title').classList.remove('hidden');$('status').classList.remove('hidden');render();};
-$('settingsBtn').onclick=()=>$('settingsBox').classList.toggle('hidden');
-$('flipBtn').onclick=()=>{flipped=!flipped;$('flipBtn').textContent=flipped?'Question: Street, answer venue':'Question: Venue, answer street';if(current)nextQuestion();};
-
-$('loginBtn').onclick=()=>auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value).catch(e=>alert(e.message));
-$('signupBtn').onclick=()=>auth.createUserWithEmailAndPassword($('email').value.trim(),$('password').value).catch(e=>alert(e.message));
-$('logoutBtn').onclick=()=>auth.signOut();
-
-auth.onAuthStateChanged(async u=>{
-user=u;$('authBox').classList.toggle('hidden',!!u);
-$('homeBox').classList.toggle('hidden',!u);$('studyBox').classList.add('hidden');
-if(u){$('userLine').textContent='Logged in as '+u.email;
-const doc=await db.collection('users').doc(u.uid).get().catch(()=>null);
-if(doc&&doc.exists){correct=doc.data().correct||0;total=doc.data().total||0;progress=doc.data().progress||{};}
-render();}
-});
 </script>
 </body>
 </html>
